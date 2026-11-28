@@ -204,6 +204,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* Livraison */
 .deliv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); gap: 64px; align-items: start; }
 @media (max-width: 960px) { .deliv { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+.mode-tabs { display:flex; gap:0; border:1px solid var(--ink); margin-bottom:24px; }
+.mode-tabs button { flex:1; background:none; border:0; padding:14px 8px; font:500 12px var(--f-body); letter-spacing:.2em; text-transform:uppercase; cursor:pointer; color:var(--ink); }
+.mode-tabs button[aria-pressed="true"] { background:var(--ink); color:#fff; }
 .deliv .menu-tabs { justify-content: flex-start; margin-bottom: 40px; gap: 4px 28px; }
 .liv-panel { display: grid; gap: 48px; }
 .liv-panel .course ul { gap: 4px; }
@@ -257,7 +260,7 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
       <a href="#espaces">Espaces</a>
       <a href="#menu">Menu</a>
       <a href="#infos">Infos</a>
-      <a href="#livraison">Livraison</a>
+      <a href="#livraison">Commander</a>
       <a class="btn btn-solid" href="#reserver">Réserver</a>
     </nav>
   </div>
@@ -272,7 +275,7 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
       <div class="actions">
         <a class="btn btn-solid" href="#reserver">Réserver une table</a>
         <a class="btn btn-line" href="#menu">Découvrir le menu</a>
-        <a class="btn btn-line" href="#livraison">Commander en livraison</a>
+        <a class="btn btn-line" href="#livraison">Commander (livraison ou à emporter)</a>
       </div>
       <div class="hours">
         <span><span class="muted">Samedi au jeudi</span><b>9 h – 23 h</b></span>
@@ -347,9 +350,9 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
   <section class="room stone" id="livraison">
     <div class="wrap">
       <div class="head center">
-        <p class="label">Livraison</p>
-        <h2>Commander en livraison</h2>
-        <p class="sub">Choisissez vos plats, envoyez votre commande, nous vous rappelons pour la confirmer et vous annoncer les frais de livraison. Paiement en espèces à la livraison.</p>
+        <p class="label">Livraison · À emporter</p>
+        <h2>Commander en ligne</h2>
+        <p class="sub">Choisissez vos plats, en livraison ou à emporter, envoyez votre commande : nous vous rappelons pour la confirmer. En livraison, les frais sont annoncés par téléphone et le paiement se fait en espèces à la livraison. À emporter, vous récupérez votre commande au restaurant, 23 rue des Frères Ben Ali, Hydra, et vous payez sur place.</p>
       </div>
       <div class="deliv">
         <div>
@@ -358,6 +361,7 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
         </div>
         <aside class="cart" id="panier">
           <form class="resa" id="liv-form" novalidate>
+            <div class="mode-tabs" role="group" aria-label="Mode de commande" id="l-mode"><button type="button" data-mode="livraison" aria-pressed="true">Livraison</button><button type="button" data-mode="emporter" aria-pressed="false">À emporter</button></div>
             <div class="field">
               <p class="label" style="color:var(--fg)">Votre commande</p>
               <ul class="cart-list" id="cart-list"></ul>
@@ -365,18 +369,19 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
             </div>
             <div class="cart-total">
               <div><span>Sous-total</span><span class="big" id="cart-sub">0 DA</span></div>
-              <div class="muted"><span>Frais de livraison</span><span>annoncés par téléphone</span></div>
-              <div class="muted"><span>Paiement</span><span>espèces à la livraison</span></div>
+              <div class="muted" id="l-frais"><span>Frais de livraison</span><span>annoncés par téléphone</span></div>
+              <div class="muted"><span>Paiement</span><span id="l-paie">espèces à la livraison</span></div>
             </div>
             <div class="row2">
               <div class="field"><label for="l-nom">Nom et prénom</label><input type="text" id="l-nom" autocomplete="name" required></div>
               <div class="field"><label for="l-tel">Téléphone</label><input type="tel" id="l-tel" autocomplete="tel" inputmode="tel" placeholder="05 xx xx xx xx" required></div>
             </div>
-            <div class="field"><label for="l-adr">Adresse de livraison</label><input type="text" id="l-adr" autocomplete="street-address" placeholder="Rue, numéro, bâtiment, étage" required></div>
-            <div class="field"><label for="l-commune">Commune / quartier</label><input type="text" id="l-commune" placeholder="Hydra, Ben Aknoun, El Biar…" required></div>
+            <p class="hint" id="l-emp-info" hidden>À récupérer au restaurant : 23 rue des Frères Ben Ali, Hydra. Paiement sur place au retrait.</p>
+            <div class="field" id="f-adr"><label for="l-adr">Adresse de livraison</label><input type="text" id="l-adr" autocomplete="street-address" placeholder="Rue, numéro, bâtiment, étage" required></div>
+            <div class="field" id="f-commune"><label for="l-commune">Commune / quartier</label><input type="text" id="l-commune" placeholder="Hydra, Ben Aknoun, El Biar…" required></div>
             <div class="row2">
               <div class="field"><label for="l-jour">Jour</label><select id="l-jour"><option value="0">Aujourd’hui</option><option value="1">Demain</option></select></div>
-              <div class="field"><label for="l-heure">Heure de livraison</label><select id="l-heure"></select></div>
+              <div class="field"><label for="l-heure" id="l-heure-lab">Heure de livraison</label><select id="l-heure"></select></div>
             </div>
             <div class="field"><label for="l-rem">Remarque <span class="hint">(facultatif)</span></label><textarea id="l-rem" placeholder="Code de la porte, allergie, sauce à part…"></textarea></div>
             <p class="error" id="l-err" role="alert" hidden></p>
@@ -386,7 +391,7 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
           <div class="confirm dark" id="liv-ok" hidden tabindex="-1">
             <p class="label">Dernière étape obligatoire</p>
             <h3>Envoyez votre commande sur WhatsApp</h3>
-            <p>Votre commande n’est pas encore enregistrée. Appuyez sur le bouton ci-dessous : WhatsApp s’ouvre avec votre commande déjà remplie, il vous suffit d’appuyer sur Envoyer. Sans ce message WhatsApp, votre commande ne sera pas prise en compte. Notre équipe vous rappelle ensuite pour la confirmer et vous annoncer les frais de livraison.</p>
+            <p>Votre commande n’est pas encore enregistrée. Appuyez sur le bouton ci-dessous : WhatsApp s’ouvre avec votre commande déjà remplie, il vous suffit d’appuyer sur Envoyer. Sans ce message WhatsApp, votre commande ne sera pas prise en compte. Notre équipe vous rappelle ensuite pour la confirmer<span id="liv-ok-frais"> et vous annoncer les frais de livraison</span>.</p>
             <dl class="recap" id="liv-recap"></dl>
             <div class="actions">
               <a class="btn btn-solid" id="liv-wa" href="https://wa.me/213541559672" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
@@ -589,11 +594,23 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
 
   /* ---------- Livraison ---------- */
   (function () {
-    var LIV = { debut: "09:00", debutVendredi: "16:00", fin: "22:30", delaiMin: 45, pas: 30, asieDes: "11:00", brunchJusqua: "18:00" };
+    var LIV = { debut: "09:00", debutVendredi: "16:00", fin: "22:30", delaiMin: 45, delaiEmporter: 30, pas: 30, asieDes: "11:00", brunchJusqua: "18:00" };
     var cart = {}, ltabs = document.getElementById("liv-tabs"), lpanel = document.getElementById("liv-panel");
     var lform = document.getElementById("liv-form"), lok = document.getElementById("liv-ok"), lerr = document.getElementById("l-err");
     var jourIn = document.getElementById("l-jour"), lheure = document.getElementById("l-heure"), lsend = document.getElementById("l-send");
-    var bar = document.getElementById("cart-bar"), current = "brunch";
+    var bar = document.getElementById("cart-bar"), current = "brunch", mode = "livraison";
+    var modeBox = document.getElementById("l-mode");
+    function emp() { return mode === "emporter"; }
+    function setMode(m) {
+      mode = m;
+      Array.prototype.forEach.call(modeBox.children, function (b) { b.setAttribute("aria-pressed", b.dataset.mode === m ? "true" : "false"); });
+      document.getElementById("f-adr").hidden = emp(); document.getElementById("f-commune").hidden = emp();
+      document.getElementById("l-frais").hidden = emp(); document.getElementById("l-emp-info").hidden = !emp();
+      document.getElementById("l-paie").textContent = emp() ? "sur place, au retrait" : "espèces à la livraison";
+      document.getElementById("l-heure-lab").textContent = emp() ? "Heure de retrait" : "Heure de livraison";
+      document.getElementById("l-rem").placeholder = emp() ? "Allergie, sauce à part…" : "Code de la porte, allergie, sauce à part…";
+      lslots();
+    }
     function key(mid, n) { return mid + "|" + n; }
     function mm(hm) { var p = hm.split(":"); return +p[0] * 60 + +p[1]; }
     function hhmm(m) { return (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60); }
@@ -614,7 +631,7 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
       lpanel.innerHTML = "";
       var m = MENU.filter(function (x) { return x.id === id; })[0];
       if (m.note) lpanel.appendChild(el("p", "asie-note", m.note));
-      if (id === "brunch") lpanel.appendChild(el("p", "asie-note", "Brunch livré tous les jours jusqu’à 18 h."));
+      if (id === "brunch") lpanel.appendChild(el("p", "asie-note", "Brunch disponible en livraison et à emporter tous les jours jusqu’à 18 h."));
       m.sections.forEach(function (s) {
         var c = el("div", "course"); c.appendChild(el("h3", null, s.t)); var ul = el("ul");
         s.items.forEach(function (it) {
@@ -645,29 +662,31 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
       lheure.innerHTML = "";
       var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + +jourIn.value);
       var start = mm(d.getDay() === 5 ? LIV.debutVendredi : LIV.debut), end = mm(LIV.fin);
+      var delai = emp() ? LIV.delaiEmporter : LIV.delaiMin;
       var now = new Date(), nowMin = +jourIn.value === 0 ? now.getHours() * 60 + now.getMinutes() : -1;
-      if (nowMin >= start && nowMin <= end - LIV.delaiMin) { var o = el("option", null, "Dès que possible"); o.value = "asap"; lheure.appendChild(o); }
+      if (nowMin >= start && nowMin <= end - delai) { var o = el("option", null, "Dès que possible"); o.value = "asap"; lheure.appendChild(o); }
       for (var m = start; m <= end; m += LIV.pas) {
-        if (nowMin >= 0 && m < nowMin + LIV.delaiMin) continue;
+        if (nowMin >= 0 && m < nowMin + delai) continue;
         var o2 = el("option", null, hhmm(m).replace(":", " h ")); o2.value = hhmm(m); lheure.appendChild(o2);
       }
     }
     jourIn.addEventListener("change", lslots);
+    Array.prototype.forEach.call(modeBox.children, function (b) { b.addEventListener("click", function () { setMode(b.dataset.mode); }); });
 
     lform.addEventListener("submit", function (ev) {
       ev.preventDefault(); lerr.hidden = true;
       var its = items(), nom = document.getElementById("l-nom").value.trim(), tel = document.getElementById("l-tel").value.trim();
       var adr = document.getElementById("l-adr").value.trim(), com = document.getElementById("l-commune").value.trim(), rem = document.getElementById("l-rem").value.trim();
-      var h = lheure.value, hMin = h === "asap" ? (new Date().getHours() * 60 + new Date().getMinutes() + LIV.delaiMin) : (h ? mm(h) : 0), problem = "";
+      var h = lheure.value, hMin = h === "asap" ? (new Date().getHours() * 60 + new Date().getMinutes() + (emp() ? LIV.delaiEmporter : LIV.delaiMin)) : (h ? mm(h) : 0), problem = "";
       var hasAsie = its.some(function (x) { return x.carte === "asie"; }), hasBrunch = its.some(function (x) { return x.carte === "brunch"; });
       if (!its.length) problem = "Ajoutez au moins un plat à votre commande.";
-      else if (!h) problem = "Plus de livraison possible ce jour-là. Choisissez « Demain » ou appelez le +213 541 55 96 72.";
-      else if (hasAsie && hMin < mm(LIV.asieDes)) problem = "La cuisine asiatique est disponible à partir de 11 h. Choisissez une heure de livraison à partir de 11 h.";
+      else if (!h) problem = (emp() ? "Plus de retrait possible ce jour-là." : "Plus de livraison possible ce jour-là.") + " Choisissez « Demain » ou appelez le +213 541 55 96 72.";
+      else if (hasAsie && hMin < mm(LIV.asieDes)) problem = "La cuisine asiatique est disponible à partir de 11 h. Choisissez une heure à partir de 11 h.";
       else if (hasBrunch && hMin > mm(LIV.brunchJusqua)) problem = "Le brunch est servi jusqu’à 18 h. Choisissez une heure plus tôt ou retirez les plats du brunch.";
       else if (!nom) problem = "Indiquez votre nom et prénom.";
       else if (tel.replace(/\D/g, "").length < 9) problem = "Indiquez un numéro de téléphone valide pour que nous puissions vous rappeler.";
-      else if (!adr) problem = "Indiquez l’adresse de livraison.";
-      else if (!com) problem = "Indiquez la commune ou le quartier.";
+      else if (!emp() && !adr) problem = "Indiquez l’adresse de livraison.";
+      else if (!emp() && !com) problem = "Indiquez la commune ou le quartier.";
       if (problem) { lerr.textContent = problem; lerr.hidden = false; return; }
 
       var d = new Date(); d.setDate(d.getDate() + +jourIn.value);
@@ -675,26 +694,41 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
       var heureTxt = h === "asap" ? "Dès que possible" : h.replace(":", " h ");
       var lignes = its.map(function (x) { return x.q + " × " + x.nom + " (" + fmt(x.q * x.prix) + " DA)"; });
       var t = fmt(total()) + " DA";
-      var msg = "Bonjour, je souhaite passer une commande en livraison à La Maison Blanche.\n\n" + lignes.join("\n") +
-        "\n\nSous-total : " + t + " (hors frais de livraison)\nPaiement : espèces à la livraison\n\nLivraison : " + jourTxt + ", " + heureTxt +
-        "\nNom : " + nom + "\nTéléphone : " + tel + "\nAdresse : " + adr + "\nCommune / quartier : " + com + (rem ? "\nRemarque : " + rem : "");
+      var msg = emp()
+        ? "Bonjour, je souhaite passer une commande À EMPORTER à La Maison Blanche.\n\n" + lignes.join("\n") +
+          "\n\nTotal : " + t + "\nPaiement : sur place, au retrait\n\nRetrait au restaurant : " + jourTxt + ", " + heureTxt +
+          "\nNom : " + nom + "\nTéléphone : " + tel + (rem ? "\nRemarque : " + rem : "")
+        : "Bonjour, je souhaite passer une commande en LIVRAISON à La Maison Blanche.\n\n" + lignes.join("\n") +
+          "\n\nSous-total : " + t + " (hors frais de livraison)\nPaiement : espèces à la livraison\n\nLivraison : " + jourTxt + ", " + heureTxt +
+          "\nNom : " + nom + "\nTéléphone : " + tel + "\nAdresse : " + adr + "\nCommune / quartier : " + com + (rem ? "\nRemarque : " + rem : "");
       var waUrl = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
 
       function done() {
         var rc = document.getElementById("liv-recap"); rc.innerHTML = "";
-        [["Commande", lignes.join("\n")], ["Sous-total", t + " + livraison"], ["Livraison", jourTxt + ", " + heureTxt], ["Adresse", adr + ", " + com], ["Téléphone", tel]].forEach(function (r) {
+        (emp()
+          ? [["Commande", lignes.join("\n")], ["Total", t], ["À emporter", jourTxt + ", " + heureTxt], ["Retrait", "23 rue des Frères Ben Ali, Hydra"], ["Téléphone", tel]]
+          : [["Commande", lignes.join("\n")], ["Sous-total", t + " + livraison"], ["Livraison", jourTxt + ", " + heureTxt], ["Adresse", adr + ", " + com], ["Téléphone", tel]]).forEach(function (r) {
           rc.appendChild(el("dt", null, r[0])); var dd = el("dd", null, r[1]); dd.style.whiteSpace = "pre-line"; rc.appendChild(dd);
         });
         document.getElementById("liv-wa").href = waUrl;
+        document.getElementById("liv-ok-frais").hidden = emp();
         lform.hidden = true; lok.hidden = false; bar.classList.remove("show");
         document.getElementById("panier").scrollIntoView({ block: "start" }); lok.focus({ preventScroll: true });
         lsend.disabled = false; lsend.textContent = "Continuer";
       }
       lsend.disabled = true; lsend.textContent = "Envoi en cours…";
-      var payload = {
+      var payload = emp() ? {
+        access_key: CONFIG.cle,
+        subject: "À EMPORTER (à valider seulement si reçue sur WhatsApp) : " + nom + ", " + t + ", " + jourTxt + " " + heureTxt,
+        from_name: "Site La Maison Blanche – À emporter",
+        "Type": "À EMPORTER (retrait au restaurant)",
+        "Commande": lignes.join("\n"), "Total": t, "Paiement": "Sur place, au retrait",
+        "Jour": jourTxt, "Heure de retrait": heureTxt, "Nom": nom, "Téléphone": tel, "Remarque": rem || "-"
+      } : {
         access_key: CONFIG.cle,
         subject: "Livraison (à valider seulement si reçue sur WhatsApp) : " + nom + ", " + t + ", " + jourTxt + " " + heureTxt,
         from_name: "Site La Maison Blanche – Livraison",
+        "Type": "LIVRAISON",
         "Commande": lignes.join("\n"), "Sous-total": t + " (hors frais de livraison)", "Paiement": "Espèces à la livraison",
         "Jour": jourTxt, "Heure": heureTxt, "Nom": nom, "Téléphone": tel, "Adresse": adr, "Commune / quartier": com, "Remarque": rem || "-"
       };
@@ -706,7 +740,7 @@ footer.site p { margin-top: 26px; font-size: 11px; letter-spacing: .3em; text-tr
     });
 
     document.getElementById("liv-again").addEventListener("click", function () {
-      cart = {}; lform.reset(); lslots(); showLiv(current); render(); lok.hidden = true; lform.hidden = false;
+      cart = {}; lform.reset(); setMode(mode); showLiv(current); render(); lok.hidden = true; lform.hidden = false;
     });
     showLiv("brunch"); lslots(); render();
   })();
