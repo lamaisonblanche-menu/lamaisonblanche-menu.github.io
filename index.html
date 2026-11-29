@@ -327,7 +327,7 @@ nav.tabs a { letter-spacing: .06em; font-size: 11.5px; white-space: nowrap; padd
       <li><div class="row"><span class="name">Mojito fraise</span><span class="dots"></span><span class="price">750</span></div></li>
       <li><div class="row"><span class="name">Pina colada</span><span class="dots"></span><span class="price">700</span></div></li>
       <li><div class="row"><span class="name">Ice tea pêche ou fruits des bois</span><span class="dots"></span><span class="price">700</span></div></li>
-      <li><div class="row"><span class="name">Cocktail Maison Blanche</span><span class="dots"></span><span class="price">1000</span></div><p class="desc">Vanille • fruits de la passion • ananas • coco</p></li>
+      <li><div class="row"><span class="name">Cocktail Maison Blanche</span><span class="dots"></span><span class="price">1000</span></div><p class="desc">Vanille • fruit de la passion • ananas • coco</p></li>
     </ul>
 
     <h3 class="script">Jus detox</h3>
@@ -369,6 +369,10 @@ nav.tabs a { letter-spacing: .06em; font-size: 11.5px; white-space: nowrap; padd
     sections.forEach(function (s, i) { if (s && s.offsetTop <= y) current = i; });
     if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) current = sections.length - 1;
     links.forEach(function (a, i) { a.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+    var ul = links[0].closest('ul'), a = links[current];
+    if (ul && a && (a.offsetLeft < ul.scrollLeft || a.offsetLeft + a.offsetWidth > ul.scrollLeft + ul.clientWidth)) {
+      ul.scrollLeft = a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2;
+    }
   }
   window.addEventListener('scroll', update, { passive: true });
   update();
