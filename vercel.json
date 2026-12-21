@@ -1,8 +1,23 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://mb-commandes.lamaisonblanche.workers.dev/api/:path*" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://mb-commandes.lamaisonblanche.workers.dev/api/:path*"
+    },
+    {
+      "source": "/caisse/:path*",
+      "destination": "https://mb-commandes.lamaisonblanche.workers.dev/caisse/:path*"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }
